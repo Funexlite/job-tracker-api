@@ -1,7 +1,7 @@
 import { Router } from "express";
-import { query } from "../db";
-import { HttpError } from "../middleware/errorHandler";
-import { validateApplication } from "../validation";
+import { query } from "../db.js";
+import { HttpError } from "../middleware/errorHandler.js";
+import { validateApplication } from "../validation.js";
 
 const router = Router();
 

@@ -1,4 +1,4 @@
-import { HttpError } from "./middleware/errorHandler";
+import { HttpError } from "./middleware/errorHandler.js";
 
 export const STATUSES = ["applied", "interview", "offer", "rejected"];
 

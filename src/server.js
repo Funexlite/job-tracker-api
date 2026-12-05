@@ -1,7 +1,6 @@
+import { config } from "./config.js";
 import app from "./app.js";
 import { pool } from "./db.js";
-
-const PORT = process.env.PORT || 3000;
 
 // Fail fast if the database isn't reachable
 try {
@@ -13,6 +12,6 @@ try {
 }
 
 // listen
-app.listen(PORT, () => {
+app.listen(config.port, () => {
     console.log(`API running on http://localhost:${PORT}`)
 })

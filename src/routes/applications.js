@@ -3,7 +3,7 @@ import { query, withTransaction } from "../db.js";
 import { HttpError } from "../middleware/errorHandler.js";
 import { parseListQuery, validateApplication } from "../validation.js";
 
-const router = Router();
+const applicationsRouter = Router();
 
 const COLUMNS = `id, company, role, link, status,
   applied_on AS "appliedOn", notes,
@@ -23,7 +23,7 @@ function parseId(value) {
 const escapeLike = (value) => value.replace(/[\\%_]/g, "\\$&");
 
 // GET /api/applications?status=interview&q=acme&sort=-appliedOn&page=1&limit=20
-router.get("/", async (req, res) => {
+applicationsRouter.get("/", async (req, res) => {
     const { statuses, q, orderBy, page, limit } = parseListQuery(req.query);
 
     const where = ["user_id = $1"];
@@ -57,7 +57,7 @@ router.get("/", async (req, res) => {
 });
 
 // GET /api/applications/:id
-router.get("/:id", async (req, res) => {
+applicationsRouter.get("/:id", async (req, res) => {
     const id = parseId(req.params.id);
     const { rows } = await query(`SELECT ${COLUMNS} FROM applications WHERE id = $1 AND user_id = $2`, [id, req.user.id]);
     // so ids can't be used to probe for existence
@@ -66,7 +66,7 @@ router.get("/:id", async (req, res) => {
 });
 
 // GET /api/applications/:id/history
-router.get("/:id/history", async (req, res) => {
+applicationsRouter.get("/:id/history", async (req, res) => {
     const id = parseId(req.params.id);
     const owned = await query("SELECT 1 FROM applications WHERE id = $1 AND user_id = $2", [id, req.user.id]);
     if (owned.rowCount === 0) throw new HttpError(404, "Application not found.");
@@ -80,7 +80,7 @@ router.get("/:id/history", async (req, res) => {
 });
 
 // POST /api/applications
-router.post("/", async (req, res) => {
+applicationsRouter.post("/", async (req, res) => {
     const a = validateApplication(req.body);
 
     // Two inserts that must both happen or neither, so they run in one transaction
@@ -99,7 +99,7 @@ router.post("/", async (req, res) => {
 });
 
 // PUT /api/applications/:id
-router.put("/:id", async (req, res) => {
+applicationsRouter.put("/:id", async (req, res) => {
     const id = parseId(req.params.id);
     const a = validateApplication(req.body);
 
@@ -130,11 +130,11 @@ router.put("/:id", async (req, res) => {
 });
 
 // DELETE /api/applications/:id
-router.delete("/:id", async (req, res) => {
+applicationsRouter.delete("/:id", async (req, res) => {
     const id = parseId(req.params.id);
     const { rowCount } = await query("DELETE FROM applications WHERE id = $1 AND user_id = $2", [id, req.user.id]);
     if (rowCount === 0) throw new HttpError(404, "Application not found.");
     res.status(204).end();
 });
 
-export default router;
+export default applicationsRouter;

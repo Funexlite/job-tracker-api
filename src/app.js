@@ -1,5 +1,7 @@
 import express from "express";
-import router from "./routes/applications.js";
+import authRouter from "./routes/auth.js";
+import applicationsRouter from "./routes/applications.js";
+import { requireAuth } from "./middleware/requireAuth.js";
 import { notFound, errorHandler } from "./middleware/errorHandler.js";
 
 const app = express();
@@ -13,7 +15,11 @@ app.use((req, res, next) => {
 
 // confirm the server is up
 app.get("/api/health", (req, res) => res.json({ status: "ok" }));
-app.use("/api/applications", router);
+
+app.use("/api/auth", authRouter); // public: register and login (and /me, which checks its own token)
+
+// requireAuth, so every applications route is protected
+app.use("/api/applications", requireAuth, applicationsRouter);
 
 // unmatched routes
 app.use(notFound);

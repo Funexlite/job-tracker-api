@@ -13,5 +13,5 @@ try {
 
 // listen
 app.listen(config.port, () => {
-    console.log(`API running on http://localhost:${PORT}`)
+    console.log(`API running on http://localhost:${config.port}`)
 })

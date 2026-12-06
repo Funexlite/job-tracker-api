@@ -6,7 +6,7 @@ import { requireAuth } from "../middleware/requireAuth.js";
 import { signToken } from "../tokens.js";
 import { validateLogin, validateRegistration } from "../validation.js";
 
-const router = Router();
+const authRouter = Router();
 
 const SALT_ROUNDS = 12;
 
@@ -14,7 +14,7 @@ const SALT_ROUNDS = 12;
 const DUMMY_HASH = bcrypt.hashSync("not-a-real-password", SALT_ROUNDS);
 
 // POST /api/auth/register
-router.post("/register", async (req, res) => {
+authRouter.post("/register", async (req, res) => {
     const { email, password } = validateRegistration(req.body);
     const passwordHash = await bcrypt.hash(password, SALT_ROUNDS);
 
@@ -33,7 +33,7 @@ router.post("/register", async (req, res) => {
 });
 
 // POST /api/auth/login
-router.post("/login", async (req, res) => {
+authRouter.post("/login", async (req, res) => {
     const { email, password } = validateLogin(req.body);
     const { rows } = await query(
         `SELECT id, email, password_hash, created_at AS "createdAt" FROM users WHERE email = $1`,
@@ -51,10 +51,10 @@ router.post("/login", async (req, res) => {
 });
 
 // GET /api/auth/me  (needs a token)
-router.get("/me", requireAuth, async (req, res) => {
+authRouter.get("/me", requireAuth, async (req, res) => {
     const { rows } = await query(`SELECT id, email, created_at AS "createdAt" FROM users WHERE id = $1`, [req.user.id]);
     if (rows.length === 0) throw new HttpError(401, "This account no longer exists.");
     res.json(rows[0]);
 });
 
-export default router;
+export default authRouter;

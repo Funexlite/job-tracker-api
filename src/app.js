@@ -16,6 +16,77 @@ app.use((req, res, next) => {
 // confirm the server is up
 app.get("/api/health", (req, res) => res.json({ status: "ok" }));
 
+const openApiDocument = {
+    openapi: "3.0.3",
+    info: {
+        title: "Job Tracker API",
+        version: "1.0.0",
+    },
+    servers: [{ url: "/api" }],
+    components: {
+        securitySchemes: {
+            bearerAuth: {
+                type: "http",
+                scheme: "bearer",
+                bearerFormat: "JWT",
+            },
+        },
+    },
+    paths: {
+        "/health": {
+            get: {
+                summary: "Check API health",
+                responses: {
+                    "200": { description: "API is healthy" },
+                },
+            },
+        },
+        "/auth/register": {
+            post: {
+                summary: "Register a user",
+                responses: {
+                    "200": { description: "Registration successful" },
+                },
+            },
+        },
+        "/auth/login": {
+            post: {
+                summary: "Log in",
+                responses: {
+                    "200": { description: "Login successful" },
+                },
+            },
+        },
+        "/auth/me": {
+            get: {
+                summary: "Get the authenticated user",
+                security: [{ bearerAuth: [] }],
+                responses: {
+                    "200": { description: "Authenticated user" },
+                },
+            },
+        },
+        "/applications": {
+            get: {
+                summary: "List applications",
+                security: [{ bearerAuth: [] }],
+                responses: {
+                    "200": { description: "Application list" },
+                },
+            },
+            post: {
+                summary: "Create an application",
+                security: [{ bearerAuth: [] }],
+                responses: {
+                    "201": { description: "Application created" },
+                },
+            },
+        },
+    },
+};
+
+app.get("/api/openapi.json", (req, res) => res.json(openApiDocument));
+
 app.use("/api/auth", authRouter); // public: register and login (and /me, which checks its own token)
 
 // requireAuth, so every applications route is protected

@@ -4,8 +4,12 @@ if (!secret || secret.length < 32) {
   throw new Error("JWT_SECRET must be set in .env and be at least 32 characters long.");
 }
 
+const isTest = process.env.NODE_ENV === "test";
+
 export const config = {
   port: Number(process.env.PORT) || 3000,
   jwtSecret: secret,
   jwtExpiresIn: process.env.JWT_EXPIRES_IN || "1h",
+  isTest,
+  bcryptRounds: isTest ? 4 : 12
 };

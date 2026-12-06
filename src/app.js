@@ -1,91 +1,34 @@
+import { readFileSync } from "node:fs";
+import swaggerUi from "swagger-ui-express";
+import YAML from "yaml";
+import { config } from "./config.js";
 import express from "express";
 import authRouter from "./routes/auth.js";
 import applicationsRouter from "./routes/applications.js";
 import { requireAuth } from "./middleware/requireAuth.js";
 import { notFound, errorHandler } from "./middleware/errorHandler.js";
 
+// The API description lives in openapi.yaml
+const openapi = YAML.parse(readFileSync(new URL("../openapi.yaml", import.meta.url), "utf8"));
+
 const app = express();
 // parse body
 app.use(express.json());
 
-app.use((req, res, next) => {
-    console.log(`${req.method} ${req.originalUrl}`); // a tiny request logger
-    next();
-});
+if (!config.isTest) {
+    app.use((req, res, next) => {
+        console.log(`${req.method} ${req.originalUrl}`); // a tiny request logger
+        next();
+    });
+}
 
 // confirm the server is up
 app.get("/api/health", (req, res) => res.json({ status: "ok" }));
 
-const openApiDocument = {
-    openapi: "3.0.3",
-    info: {
-        title: "Job Tracker API",
-        version: "1.0.0",
-    },
-    servers: [{ url: "/api" }],
-    components: {
-        securitySchemes: {
-            bearerAuth: {
-                type: "http",
-                scheme: "bearer",
-                bearerFormat: "JWT",
-            },
-        },
-    },
-    paths: {
-        "/health": {
-            get: {
-                summary: "Check API health",
-                responses: {
-                    "200": { description: "API is healthy" },
-                },
-            },
-        },
-        "/auth/register": {
-            post: {
-                summary: "Register a user",
-                responses: {
-                    "200": { description: "Registration successful" },
-                },
-            },
-        },
-        "/auth/login": {
-            post: {
-                summary: "Log in",
-                responses: {
-                    "200": { description: "Login successful" },
-                },
-            },
-        },
-        "/auth/me": {
-            get: {
-                summary: "Get the authenticated user",
-                security: [{ bearerAuth: [] }],
-                responses: {
-                    "200": { description: "Authenticated user" },
-                },
-            },
-        },
-        "/applications": {
-            get: {
-                summary: "List applications",
-                security: [{ bearerAuth: [] }],
-                responses: {
-                    "200": { description: "Application list" },
-                },
-            },
-            post: {
-                summary: "Create an application",
-                security: [{ bearerAuth: [] }],
-                responses: {
-                    "201": { description: "Application created" },
-                },
-            },
-        },
-    },
-};
 
-app.get("/api/openapi.json", (req, res) => res.json(openApiDocument));
+// Interactive documentation: open http://localhost:3000/api/docs
+app.use("/api/docs", swaggerUi.serve, swaggerUi.setup(openapi));
+app.get("/api/openapi.json", (req, res) => res.json(openapi));
 
 app.use("/api/auth", authRouter); // public: register and login (and /me, which checks its own token)
 

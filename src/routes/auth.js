@@ -3,12 +3,13 @@ import bcrypt from "bcryptjs";
 import { query } from "../db.js";
 import { HttpError } from "../middleware/errorHandler.js";
 import { requireAuth } from "../middleware/requireAuth.js";
+import { config } from "../config.js";
 import { signToken } from "../tokens.js";
 import { validateLogin, validateRegistration } from "../validation.js";
 
 const authRouter = Router();
 
-const SALT_ROUNDS = 12;
+const SALT_ROUNDS = config.bcryptRounds;
 
 // A real hash of a throwaway password
 const DUMMY_HASH = bcrypt.hashSync("not-a-real-password", SALT_ROUNDS);

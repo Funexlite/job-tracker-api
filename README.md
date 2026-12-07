@@ -53,8 +53,10 @@ Everything under `/api/applications` needs the header `Authorization: Bearer <to
 | `GET /api/auth/me` | The logged-in user | 200 |
 | `GET /api/applications` | List, with filters (see below) | 200 |
 | `POST /api/applications` | Create an application | 201 |
+| `GET /api/applications/stats` | Counts per status | 200 |
 | `GET /api/applications/:id` | Get one | 200 |
 | `PUT /api/applications/:id` | Replace one | 200 |
+| `PATCH /api/applications/:id` | Change some fields | 200 |
 | `DELETE /api/applications/:id` | Delete one | 204 |
 | `GET /api/applications/:id/history` | Status history | 200 |
  

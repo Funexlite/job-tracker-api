@@ -142,3 +142,62 @@ describe("listing: filters, search, sorting and pages", () => {
     expect((await list("?status=hired")).status).toBe(400);
   });
 });
+
+describe("GET /api/applications/stats", () => {
+  it("counts your applications per status, and nobody else's", async () => {
+    await create({ status: "applied" });
+    await create({ status: "applied" });
+    await create({ status: "offer" });
+    const other = await registerUser("other@test.com");
+    await create({ status: "interview" }, other.token);
+
+    const res = await api().get("/api/applications/stats").set(auth(token));
+    expect(res.status).toBe(200); // also proves "stats" isn't mistaken for an id
+    expect(res.body).toEqual({ applied: 2, interview: 0, offer: 1, rejected: 0, total: 3 });
+  });
+
+  it("returns zeros for an account with no applications", async () => {
+    const res = await api().get("/api/applications/stats").set(auth(token));
+    expect(res.body).toEqual({ applied: 0, interview: 0, offer: 0, rejected: 0, total: 0 });
+  });
+});
+
+describe("PATCH /api/applications/:id", () => {
+  const patch = (id, body, asToken = token) => api().patch(`/api/applications/${id}`).set(auth(asToken)).send(body);
+
+  it("changes only the fields you send, and logs a status change", async () => {
+    const { body } = await create({ notes: "Keep this", link: "https://example.com/job" });
+
+    const res = await patch(body.id, { status: "interview" });
+    expect(res.status).toBe(200);
+    expect(res.body).toMatchObject({ status: "interview", company: "Acme", notes: "Keep this", link: "https://example.com/job" });
+
+    const history = await api().get(`/api/applications/${body.id}/history`).set(auth(token));
+    expect(history.body.map((h) => h.status)).toEqual(["applied", "interview"]);
+  });
+
+  it("can clear an optional field", async () => {
+    const { body } = await create({ notes: "Remove me" });
+    const res = await patch(body.id, { notes: "" });
+    expect(res.body.notes).toBeNull();
+  });
+
+  it("validates the merged result", async () => {
+    const { body } = await create();
+    const res = await patch(body.id, { status: "hired" });
+    expect(res.status).toBe(400);
+    expect(res.body.details).toHaveProperty("status");
+  });
+
+  it("rejects a body with nothing to change", async () => {
+    const { body } = await create();
+    expect((await patch(body.id, {})).status).toBe(400);
+    expect((await patch(body.id, { unknown: 1 })).status).toBe(400);
+  });
+
+  it("returns 404 for someone else's application", async () => {
+    const { body } = await create();
+    const other = await registerUser("other@test.com");
+    expect((await patch(body.id, { status: "offer" }, other.token)).status).toBe(404);
+  });
+});

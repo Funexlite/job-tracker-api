@@ -134,6 +134,19 @@ paths:
         "400": { $ref: "#/components/responses/BadRequest" }
         "401": { $ref: "#/components/responses/Unauthorized" }
 
+  /api/applications/stats:
+    get:
+      tags: [Applications]
+      summary: Count your applications per status
+      security: [{ bearerAuth: [] }]
+      responses:
+        "200":
+          description: Counts, including zeros
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Stats" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+
   /api/applications/{id}:
     parameters:
       - $ref: "#/components/parameters/Id"
@@ -160,6 +173,25 @@ paths:
         content:
           application/json:
             schema: { $ref: "#/components/schemas/ApplicationInput" }
+      responses:
+        "200":
+          description: The updated application
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Application" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { $ref: "#/components/responses/NotFound" }
+    patch:
+      tags: [Applications]
+      summary: Change some fields of an application
+      description: Fields you leave out stay as they are. If the status changes, a history entry is recorded.
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ApplicationPatch" }
       responses:
         "200":
           description: The updated application
@@ -316,3 +348,24 @@ components:
       properties:
         status: { $ref: "#/components/schemas/Status" }
         changedAt: { type: string, format: date-time }
+
+    ApplicationPatch:
+      type: object
+      minProperties: 1
+      description: Any of these fields. Fields you leave out are unchanged.
+      properties:
+        company: { type: string, maxLength: 120 }
+        role: { type: string, maxLength: 120 }
+        link: { type: string, nullable: true }
+        status: { $ref: "#/components/schemas/Status" }
+        appliedOn: { type: string, format: date }
+        notes: { type: string, nullable: true, maxLength: 5000 }
+
+    Stats:
+      type: object
+      properties:
+        applied: { type: integer }
+        interview: { type: integer }
+        offer: { type: integer }
+        rejected: { type: integer }
+        total: { type: integer }

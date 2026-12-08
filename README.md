@@ -41,6 +41,8 @@ npm run dev
 | `npm run dev` | Starts the server and restarts it when files change |
 | `npm start` | Starts the server |
 | `npm test` | Runs the tests against the test database |
+| `npm run migrate` | Applies any new files in `sql/` to the database in `.env` |
+| `npm run seed:demo` | Creates the demo account with sample data |
  
 ## Endpoints
  
@@ -113,6 +115,30 @@ Some choices I made on purpose:
 - **`app.js` and `server.js` are separate,** so the tests can send requests to the app without opening a port.
 - **The tests run against their own database,** and refuse to run if its name doesn't contain "test".
  
+
+## Docker
+ 
+The `Dockerfile` builds a small image of the API. `docker-compose.yml` starts the API and its own PostgreSQL together:
+ 
+```bash
+# put JWT_SECRET (32+ characters) in .env first
+docker compose up --build
+```
+ 
+Then open http://localhost:3000/api/health. On start, the container applies any new files in `sql/` (see `scripts/migrate.js`), then runs the server. Stop it with `docker compose down`, or `docker compose down -v` to delete the database too.
+
+## Deployment
+ 
+- **Database:** hosted PostgreSQL (Neon)
+- **API:** a Docker web service (Render), with `DATABASE_URL`, `JWT_SECRET` and `JWT_EXPIRES_IN` set as environment variables
+- **Front end:** Vercel, in the [web repo](https://github.com/Funexlite/job-tracker-web)
+ 
+The free API tier sleeps when idle, so the first request after a quiet period can take 30 seconds or more.
+ 
+`npm run seed:demo` creates a demo account with fictional applications, so visitors can look around without registering.
+ 
+GitHub Actions runs the tests against a real PostgreSQL on every push.
+
 ## What I learned
  
 - Designing REST routes and choosing status codes
@@ -124,7 +150,6 @@ Some choices I made on purpose:
 ## Next
  
 - A Next.js front end
-- Docker and deployment
 - Rate limiting on login
 - Refresh tokens
  

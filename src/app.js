@@ -12,6 +12,7 @@ import { notFound, errorHandler } from "./middleware/errorHandler.js";
 const openapi = YAML.parse(readFileSync(new URL("../openapi.yaml", import.meta.url), "utf8"));
 
 const app = express();
+app.disable("x-powered-by"); // no need to tell the world which framework this is
 // parse body
 app.use(express.json());
 

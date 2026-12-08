@@ -1,0 +1,32 @@
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: job_tracker
+    volumes:
+      - db-data:/var/lib/postgresql/data 
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U postgres -d job_tracker" ]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    ports:
+      - "5433:5432" # 5433 on your PC, a PostgreSQL already installed
+
+  api:
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy # wait until the database is really ready
+    environment:
+      PORT: 3000
+      DATABASE_URL: postgres://postgres:postgres@db:5432/job_tracker
+      JWT_SECRET: ${JWT_SECRET:?Put JWT_SECRET in a .env file next to docker-compose.yml}
+      JWT_EXPIRES_IN: 1h
+    ports:
+      - "3000:3000"
+
+volumes:
+  db-data:

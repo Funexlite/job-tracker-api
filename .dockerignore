@@ -1,0 +1,14 @@
+# Keep these OUT of the image: secrets, bulk, and things that aren't needed to run the app
+node_modules
+.env
+.env.*
+.git
+.github
+coverage
+tests
+postman
+jest.config.js
+docker-compose.yml
+Dockerfile
+.dockerignore
+*.md

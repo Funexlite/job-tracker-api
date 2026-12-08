@@ -2,12 +2,15 @@
   "name": "job-tracker-api",
   "version": "1.0.0",
   "private": true,
-  "description": "",
+  "description": "A REST API for tracking job applications through a pipeline",
   "main": "index.js",
   "scripts": {
     "dev": "node --watch --env-file=.env src/server.js",
     "start": "node src/server.js",
-    "test": "node --env-file=.env.test --experimental-vm-modules node_modules/jest/bin/jest.js --runInBand"
+    "test": "node --env-file=.env.test --experimental-vm-modules node_modules/jest/bin/jest.js --runInBand",
+    "test:ci": "node --experimental-vm-modules node_modules/jest/bin/jest.js --runInBand",
+    "migrate": "node --env-file=.env scripts/migrate.js",
+    "seed:demo": "node --env-file=.env scripts/seed-demo.js"
   },
   "keywords": [],
   "author": "Excellent Okoyanor",
